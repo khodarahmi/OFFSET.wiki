@@ -27,20 +27,26 @@ Please pay attention that enabling level `N+1` requires level `N` to be enabled.
 `DeviceInterface` is an abstract way to provide required functionalities for OFFSET. It defined as an abstract C++ class and all you need is to implement its virtual methods and then your filesystem is ready to use! Here is method explanations:
 
 ##### `OF_BOOL isAuthenticated()`
-There are two access levels for objects in OFFSET: public and private. Public objects are accessible by everyone and can be created, modified or deleted without any privilege checking, but private objects are only accessible by authorized users and they are invisible to outside world before authentication. (Anyway, OFFSET does not offer a user-specific access mechanism for each file and it should be handled outside of filesystem if required.) In order to validate user authentication, you may implement any arbitrary mechanism that is out of scope of OFFSET, the only thing that OFFSET cares is result of authentication that should be returned as result of `OF_BOOL isAuthenticated()` method. This method should return true if user access is granted, false otherwise.
+There are two access levels for objects in OFFSET: public and private. Public objects are accessible by everyone and can be created, modified or deleted without any privilege checking, but private objects are only accessible by authorized users and they are invisible to outside world before authentication. (Anyway, OFFSET does not offer a user-specific access mechanism for each file and it should be handled outside of filesystem if required.) In order to validate user authentication, you may implement any arbitrary mechanism that is out of scope of OFFSET, the only thing that OFFSET cares about is result of authentication that should be returned as result of `OF_BOOL isAuthenticated()` method. This method should return true if user access is granted, false otherwise.
 
 ##### `OF_VOID_PTR getFSCryptContext(OF_ULONG_PTR blockLenBytes, OF_BOOL isEncryption)`
 OFFSET supports encrypted file store/restore at filesystem level and so its a safe choice for storing sensitive data such as passwords and other credentials. You may use any arbitrary block cipher algorithm (such as AES, DES, 3DES, etc) to encrypt or decrypt your data. Any time OFFSET needs to encrypt or decrypt a file, it calls `getFSCryptContext` method and specifies type of operation (encryption or decryption) using `isEncryption` boolean paramter. Then it expects to get a pointer to cryptographic algorithm's context, in addition to the length of data block for that cryptographic algorithm. This method returns encryption/decryption context or `NULL_PTR` if no encryption/decryption allowed. It should also set algorithm block length in bytes in `blockLenBytes` parameter.
 
 ##### `OF_BOOL doFSCrypt(OF_VOID_PTR ctx, OF_BYTE_PTR inputBlock, OF_BYTE_PTR outputBlock)`
+OFFSET does encrypts/decrypts data by calling this method and sending context pointer and input and output data block buffers into it. This method should return true if succeed or false in the case of failure. Both `inputBlock` and `outputBlock` are allocated by OFFSET and you should not reallocate or free them with your implementation. Just reading/writing operations for these buffers is legal. Length of each buffer is same as `blockLenBytes` that you already specified in `getFSCryptContext` method.
 
 ##### `OF_VOID freeFSCryptContext(OF_VOID_PTR ctx)`
+This method simply cleans up and frees allocated memory for given context.
 
 ##### `OF_UINT writeMetaData(OF_METADATA_HANDLE hMetaData, const OF_VOID_PTR data, OF_UINT len)`
+Fault tolerance is one of OFFSET features. It can detect and repair broken data in the case of power failures. But in order to do that, you should implement two `writeMetaData` and `readMetaData` methods correctly (although its not mandatory and you can simply return 0 in the body of function to ignore this functionality).<br/>
+As its name implies, `writeMetaData` writes some (small amount of) data anywhere outside of filesystem memory scope (e.g. in non-volatile registers or EEPROM memory section of MCU). Each metadata is distinguished by a unique handle that OFFSET sends to the method in `hMetaData` parameter. In addition to that handle, a pointer to the data to be written and length of data are other parameters for this method. This method should return number of real written bytes.
 
 ##### `OF_UINT readMetaData(OF_METADATA_HANDLE hMetaData, OF_VOID_PTR data, OF_UINT pLen)`
+`readMetaData` is complement of `writeMetaData` method and is used to read metadata from outside of filesystem environment. `hMetaData` is unique handle of metadata, `data` is a pointer to already allocated buffer (that you should not reallocate or free it) and `pLen` is length of given buffer. This method should return number of real readed bytes.
 
 ##### `OF_VOID flush()`
+By calling this method, you should write and finalize any possible unsaved changes into physical memory.
 
 ##### `OF_INT read(OF_BYTE_PTR data, OF_INT len)`
 
