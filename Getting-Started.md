@@ -106,5 +106,7 @@ This method copies `size` bytes of `src` buffer into `dst` buffer.
 ##### `OF_INT memcmp(const OF_VOID_PTR dst, const OF_VOID_PTR src, OF_ULONG size)`
 This method compares `size` bytes of two given blocks of memory (`dst` and `src`) and returns the result.
 
-### Limitations
-
+### General notes
+In OFFSET, each data entity is known as an object. Each object is know with its unique 16-bits handle and has at least one attribute. Each attribute is a tuple with a type clause (16 bits), a length clause (32 bits) and it may have a value clause (if its length is non-zero).
+OFFSET class implements an object-based filesystem and exposes some functions in order to create object, modify or delete object attributes and deleting objects if required.
+For more details please take a look at test.cpp in test folder of project source code.
