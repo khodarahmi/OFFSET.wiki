@@ -16,8 +16,8 @@ OFFSET supports 4 levels of caching in order to maximize access and search speed
 
 ### Requirements
 * Any MCU with a standard C++ compiler (ARM, AVR, MSP, etc.)
-* Any flash chipset with at least two independently formattable sectors
-* A geek guy, a cup of coffee and a big piece of cake!
+* Any flash chipset with at least two continuous independently formattable sectors
+* A geek guy, a cup of coffee and a big piece of creamy cake!
 
 ### How to start ?
 See [Getting Started](https://github.com/khodarahmi/OFFSET/wiki/Getting-Started) page.
