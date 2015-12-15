@@ -16,7 +16,7 @@ There are some macros in `setting.h` which start with `OF_HW_`, these are hardwa
 ### Configuring cache
 OFFSET leverages an in-memory caching technique to minimize filesystem access time. Due to the high latency of flash memories (compared to RAM), using OFFSET without a cache would not be a fun experience! (specially when OFFSET grows and fills up with a lot of objects and attributes and you need to iterate on them.)<br/>
 Anyway, OFFSET is designed for embedded environments where shortage of hardware resources such as RAM is very common, so it lets you to completely disable caching function and save your RAM for other most important jobs. (although we never suggest it, unless for situations that you store tiny amount of data in your filesystem, rarely access it and almost never need to change it.) To providing more flexibility, it also allows you to choose what level of caching you want to use and you can choose best option to fit your restricts. Some macros are defines in `settings.h` that do this for you:
-* `OF_CACHE_L1`: This enables first level of caching and we strongly recommend to enable it. L1 cache uses `OF_SEGMENT_MAX_COUNT / 4` bytes of RAM where default value for `OF_SEGMENT_MAX_COUNT` is `(OF_HW_PAGE_SIZE * OF_HW_DATAPAGE_COUNT) / 16`.
+* `OF_CACHE_L1`: This enables first level of caching and we strongly recommend to enable it. L1 cache uses `OF_SEGMENT_MAX_COUNT / 4` bytes of RAM where default value for `OF_SEGMENT_MAX_COUNT` is `(OF_HW_PAGE_SIZE * OF_HW_DATAPAGE_COUNT) / 16`. (In other word, for a 100KB filesystem you will need 1600 bytes of RAM.)
 * `OF_CACHE_L2`: This enables second level of caching that uses `OF_SEGMENT_MAX_COUNT / 2` bytes of RAM. If you don't face a hard RAM shortage on your device, we recommend to enable it too.
 * `OF_CACHE_L3`: This enables third level of caching that uses `OF_SEGMENT_MAX_COUNT` bytes of RAM. Enable it if memory access time is critical for your purpose and main computations require frequent flash memory access.
 * `OF_CACHE_L4`: This enables fourth level of caching that uses `OF_SEGMENT_MAX_COUNT * 2` bytes of RAM. Effect of this level on total performance is not significant, so enable it only if you have extra available RAM.
@@ -49,22 +49,32 @@ As its name implies, `writeMetaData` writes some (small amount of) data anywhere
 By calling this method, you should write and finalize any possible unsaved changes into physical memory.
 
 ##### `OF_INT read(OF_BYTE_PTR data, OF_INT len)`
+This is one of the most critical methods for OFFSET, so try to implement it efficiently. This reads maximum length of `len` bytes from current read position of physical memory into `data` buffer and returns number of readed bytes.
 
 ##### `OF_VOID write(const OF_BYTE_PTR data, OF_INT len)`
+Similar to `read`, this method writes `data` buffer with given `len` into current write position of the physical memory and returns number of really written bytes.
 
 ##### `OF_VOID markg(OF_ULONG_PTR _rPos)`
+This method marks current read (get) position of physical memory. (Fills up `_rPos` with current read position.)
 
 ##### `OF_VOID markp(OF_ULONG_PTR _wPos)`
+This method marks current write (put) position of physical memory. (Fills up `_wPos` with current write position.)
 
 ##### `OF_VOID restoreg(OF_ULONG _rPos)`
+This method restores current read (get) position to given read position in `_rPos` parameter.
 
 ##### `OF_VOID restorep(OF_ULONG _wPos)`
+This method restores current write (put) position to given write position in `_wPos` parameter.
 
 ##### `OF_VOID seekg(OF_INT len, OF_BOOL fromBegin = OF_FALSE)`
+This method causes to jump `len` bytes from current read position or from memory base address. (Depends on `fromBegin` parameter value.)
 
 ##### `OF_VOID seekp(OF_INT len, OF_BOOL fromBegin = OF_FALSE)`
+This method causes to jump `len` bytes from current write position or from memory base address. (Depends on `fromBegin` parameter value.)
 
 ##### `OF_BOOL canFormatSector(OF_UINT sectorIndex, OF_BOOL allowFormatAllSectorVirtualPages)`
+This method returns true if sector which specified by `sectorIndex` is formattable, false otherwise. `allowFormatAllSectorVirtualPages` indicates that if specified sector contains more than one virtual page,
+then formatting those pages is allowed or not, so for single page sectors it can be ignored.
 
 ##### `OF_BOOL formatSector(OF_UINT sectorIndex)`
 This method formats hardware sector which specified by `sectorIndex` parameter. It clears all data in that sector and prepares it for reuse with OFFSET.
@@ -79,16 +89,22 @@ This method re-enables Interrrupt Requests of the device and is called by OFFSET
 This method disables Interrrupt Requests of the device and is called by OFFSET whenever it wants to do an atomic operation that should not be interrupted.
 
 ##### `OF_VOID_PTR malloc(OF_ULONG size)`
+This method allocates a `size` byte block of memory and return pointer to begining of allocated block.
 
 ##### `OF_VOID_PTR realloc(OF_VOID_PTR mem, OF_ULONG newSize)`
+This method resizes a block of memory to `newSize` bytes and return pointer to begining of new block.
 
 ##### `OF_VOID free(OF_VOID_PTR mem)`
+This method frees given block of memory.
 
 ##### `OF_VOID memset(OF_VOID_PTR dst, OF_BYTE value, OF_ULONG size)`
+This method fills `size` bytes of `dst` buffer with given `value`.
 
 ##### `OF_VOID memcpy(OF_VOID_PTR dst, const OF_VOID_PTR src, OF_ULONG size)`
+This method copies `size` bytes of `src` buffer into `dst` buffer.
 
 ##### `OF_INT memcmp(const OF_VOID_PTR dst, const OF_VOID_PTR src, OF_ULONG size)`
+This method compares `size` bytes of two given blocks of memory (`dst` and `src`) and returns the result.
 
 ### Limitations
 
