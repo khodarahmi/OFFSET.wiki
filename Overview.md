@@ -19,4 +19,4 @@ OFFSET supports 4 levels of caching in order to maximize access and search speed
 * A geek guy, a cup of coffee and a big piece of cake!
 
 ### How to start ?
-See [Getting started with OFFSET](https://github.com/khodarahmi/OFFSET/wiki/Getting-Started) page.
+See [Getting Started](https://github.com/khodarahmi/OFFSET/wiki/Getting-Started) page.
