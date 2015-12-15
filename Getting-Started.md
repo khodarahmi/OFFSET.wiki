@@ -26,15 +26,63 @@ Please pay attention that enabling level `N+1` requires level `N` to be enabled.
 ### Implementing DeviceInterface
 `DeviceInterface` is an abstract way to provide required functionalities for OFFSET. It defined as an abstract C++ class and all you need is to implement its virtual methods and then your filesystem is ready to use! Here is method explanations:
 
-##### OF_BOOL isAuthenticated()
+##### `OF_BOOL isAuthenticated()`
+There are two access levels for objects in OFFSET: public and private. Public objects are accessible by everyone and can be created, modified or deleted without any privilege checking, but private objects are only accessible by authorized users and they are invisible to outside world before authentication. (Anyway, OFFSET does not offer a user-specific access mechanism for each file and it should be handled outside of filesystem if required.) In order to validate user authentication, you may implement any arbitrary mechanism that is out of scope of OFFSET, the only thing that OFFSET cares is result of authentication that should be returned as result of `OF_BOOL isAuthenticated()` method. This method should return true if user access is granted, false otherwise.
 
-##### OF_VOID_PTR getFSCryptContext(OF_ULONG_PTR blockLenBytes, OF_BOOL isEncryption)
+##### `OF_VOID_PTR getFSCryptContext(OF_ULONG_PTR blockLenBytes, OF_BOOL isEncryption)`
+OFFSET supports encrypted file store/restore at filesystem level and so its a safe choice for storing sensitive data such as passwords and other credentials. You may use any arbitrary block cipher algorithm (such as AES, DES, 3DES, etc) to encrypt or decrypt your data. Any time OFFSET needs to encrypt or decrypt a file, it calls `getFSCryptContext` method and specifies type of operation (encryption or decryption) using `isEncryption` boolean paramter. Then it expects to get a pointer to cryptographic algorithm's context, in addition to the length of data block for that cryptographic algorithm. This method returns encryption/decryption context or `NULL_PTR` if no encryption/decryption allowed. It should also set algorithm block length in bytes in `blockLenBytes` parameter.
 
-##### 
+##### `OF_BOOL doFSCrypt(OF_VOID_PTR ctx, OF_BYTE_PTR inputBlock, OF_BYTE_PTR outputBlock)`
 
-##### 
+##### `OF_VOID freeFSCryptContext(OF_VOID_PTR ctx)`
 
-##### 
+##### `OF_UINT writeMetaData(OF_METADATA_HANDLE hMetaData, const OF_VOID_PTR data, OF_UINT len)`
+
+##### `OF_UINT readMetaData(OF_METADATA_HANDLE hMetaData, OF_VOID_PTR data, OF_UINT pLen)`
+
+##### `OF_VOID flush()`
+
+##### `OF_INT read(OF_BYTE_PTR data, OF_INT len)`
+
+##### `OF_VOID write(const OF_BYTE_PTR data, OF_INT len)`
+
+##### `OF_VOID markg(OF_ULONG_PTR _rPos)`
+
+##### `OF_VOID markp(OF_ULONG_PTR _wPos)`
+
+##### `OF_VOID restoreg(OF_ULONG _rPos)`
+
+##### `OF_VOID restorep(OF_ULONG _wPos)`
+
+##### `OF_VOID seekg(OF_INT len, OF_BOOL fromBegin = OF_FALSE)`
+
+##### `OF_VOID seekp(OF_INT len, OF_BOOL fromBegin = OF_FALSE)`
+
+##### `OF_BOOL canFormatSector(OF_UINT sectorIndex, OF_BOOL allowFormatAllSectorVirtualPages)`
+
+##### `OF_BOOL formatSector(OF_UINT sectorIndex)`
+This method formats hardware sector which specified by `sectorIndex` parameter. It clears all data in that sector and prepares it for reuse with OFFSET.
+
+##### `OF_UINT getSectorSize(OF_UINT sectorIndex)`
+This method returns size of hardware sector which specified by `sectorIndex` parameter.
+
+##### `OF_VOID enableIRQ()`
+This method re-enables Interrrupt Requests of the device and is called by OFFSET whenever it terminated an atomic operation.
+
+##### `OF_VOID disableIRQ()`
+This method disables Interrrupt Requests of the device and is called by OFFSET whenever it wants to do an atomic operation that should not be interrupted.
+
+##### `OF_VOID_PTR malloc(OF_ULONG size)`
+
+##### `OF_VOID_PTR realloc(OF_VOID_PTR mem, OF_ULONG newSize)`
+
+##### `OF_VOID free(OF_VOID_PTR mem)`
+
+##### `OF_VOID memset(OF_VOID_PTR dst, OF_BYTE value, OF_ULONG size)`
+
+##### `OF_VOID memcpy(OF_VOID_PTR dst, const OF_VOID_PTR src, OF_ULONG size)`
+
+##### `OF_INT memcmp(const OF_VOID_PTR dst, const OF_VOID_PTR src, OF_ULONG size)`
 
 ### Limitations
 
