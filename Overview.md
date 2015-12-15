@@ -9,7 +9,7 @@ OFFSET supports 4 levels of caching in order to maximize access and search speed
 * Data wear leveling that prolongs device life
 * Automatic garbage collection
 * Automatic power failure recovery
-* Strong data encryption
+* Strong data encryption using any optional block cipher algorithm
 * Compatible with any standard C++ compiler
 * Easy to config and use
 * Tiny footprint
