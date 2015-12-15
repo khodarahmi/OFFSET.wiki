@@ -5,7 +5,7 @@ OFFSET supports 4 levels of caching in order to maximize access and search speed
 
 ### Features
 * Supports NAND/NOR flash types
-* Up to 4 levels of caching in order to maximize data search speed
+* Up to 4 levels of caching in order to minimize data access time
 * Data wear leveling that prolongs device life
 * Automatic garbage collection
 * Automatic power failure recovery
